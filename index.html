@@ -1,0 +1,624 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans,system-ui,sans-serif);color:var(--color-text-primary);font-size:13px;}
+.shell{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;}
+.top-strip{background:var(--color-background-secondary);padding:10px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.top-strip-left{display:flex;align-items:center;gap:10px;}
+.doc-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);}
+.doc-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;white-space:nowrap;font-size:11px;font-weight:500;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all 0.1s;}
+.doc-btn:hover{background:var(--color-background-secondary);}
+.doc-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-secondary);}
+.doc-btn .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.doc-content{display:none;padding:0;}
+.doc-content.active{display:block;}
+.doc-header{padding:20px 20px 16px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.doc-title{font-size:15px;font-weight:500;line-height:1.3;margin-bottom:6px;}
+.doc-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.meta-item{font-size:11px;color:var(--color-text-secondary);}
+.meta-sep{font-size:11px;color:var(--color-border-secondary);}
+.bdg{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;}
+.b-r{background:#FCEBEB;color:#A32D2D;}
+.b-a{background:#FAEEDA;color:#854F0B;}
+.b-g{background:#EAF3DE;color:#3B6D11;}
+.b-b{background:#E6F1FB;color:#0C447C;}
+.b-t{background:#E1F5EE;color:#0F6E56;}
+.b-n{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);}
+.doc-body{padding:20px;}
+.section{margin-bottom:20px;}
+.section-title{font-size:11px;font-weight:500;letter-spacing:0.09em;text-transform:uppercase;color:#854F0B;margin-bottom:10px;padding-bottom:4px;border-bottom:0.5px solid #FAEEDA;}
+.field{display:flex;gap:0;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.field:last-child{border-bottom:none;}
+.fl{font-size:11px;color:var(--color-text-secondary);width:160px;flex-shrink:0;padding-top:1px;font-weight:500;}
+.fv{font-size:12px;color:var(--color-text-primary);flex:1;line-height:1.5;}
+.prose{font-size:12px;line-height:1.7;color:var(--color-text-primary);margin-bottom:10px;}
+.prose:last-child{margin-bottom:0;}
+.indent-block{padding:10px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);margin:8px 0;font-size:12px;line-height:1.6;}
+.sig-row{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;}
+.sig-box{flex:1;min-width:140px;border-top:0.5px solid var(--color-border-secondary);padding-top:8px;}
+.sig-name{font-size:12px;font-weight:500;}
+.sig-role{font-size:11px;color:var(--color-text-secondary);}
+.sig-date{font-size:11px;color:var(--color-text-secondary);margin-top:2px;}
+.table-wrap{overflow-x:auto;}
+.t{width:100%;border-collapse:collapse;font-size:12px;}
+.t th{font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-text-secondary);padding:8px 10px;text-align:left;border-bottom:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);}
+.t td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top;}
+.t tr:last-child td{border-bottom:none;}
+.t tr:hover td{background:var(--color-background-secondary);}
+.numbered-item{display:flex;gap:10px;margin-bottom:10px;}
+.n-num{width:20px;height:20px;border-radius:50%;background:var(--color-background-info);color:var(--color-text-info);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;margin-top:2px;}
+.n-body{flex:1;}
+.n-title{font-size:12px;font-weight:500;margin-bottom:2px;}
+.n-text{font-size:11px;color:var(--color-text-secondary);line-height:1.5;}
+.check-item{display:flex;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);align-items:flex-start;}
+.check-item:last-child{border-bottom:none;}
+.chk{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;flex-shrink:0;margin-top:1px;}
+.ck-y{background:#EAF3DE;color:#3B6D11;}
+.ck-n{background:#FCEBEB;color:#A32D2D;}
+.ck-p{background:#FAEEDA;color:#854F0B;}
+.chk-body{flex:1;}
+.chk-title{font-size:12px;font-weight:500;}
+.chk-desc{font-size:11px;color:var(--color-text-secondary);margin-top:1px;line-height:1.4;}
+.watermark{font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);padding:4px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:16px 0;}
+.alert-box{padding:10px 14px;border-radius:var(--border-radius-md);margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;}
+.ab-bar{width:3px;border-radius:2px;align-self:stretch;flex-shrink:0;}
+.ab-body{flex:1;}
+.ab-title{font-size:12px;font-weight:500;margin-bottom:2px;}
+.ab-text{font-size:11px;line-height:1.5;}
+.alert-box.red{background:#FCEBEB;}
+.alert-box.red .ab-bar{background:#A32D2D;}
+.alert-box.red .ab-title,.alert-box.red .ab-text{color:#A32D2D;}
+.alert-box.amber{background:#FAEEDA;}
+.alert-box.amber .ab-bar{background:#854F0B;}
+.alert-box.amber .ab-title,.alert-box.amber .ab-text{color:#854F0B;}
+.alert-box.green{background:#EAF3DE;}
+.alert-box.green .ab-bar{background:#3B6D11;}
+.alert-box.green .ab-title,.alert-box.green .ab-text{color:#3B6D11;}
+.alert-box.blue{background:#E6F1FB;}
+.alert-box.blue .ab-bar{background:#185FA5;}
+.alert-box.blue .ab-title,.alert-box.blue .ab-text{color:#0C447C;}
+.step-item{display:flex;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.step-item:last-child{border-bottom:none;}
+.s-num{width:22px;height:22px;border-radius:50%;border:1.5px solid #C4933F;color:#854F0B;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;margin-top:1px;}
+.s-body{flex:1;}
+.s-title{font-size:12px;font-weight:500;margin-bottom:2px;}
+.s-text{font-size:11px;color:var(--color-text-secondary);line-height:1.5;}
+.score-band{padding:12px;border-radius:var(--border-radius-md);margin-bottom:10px;}
+.score-number{font-size:28px;font-weight:500;font-family:var(--font-mono);line-height:1;}
+.score-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;margin-top:3px;}
+.score-note{font-size:11px;margin-top:4px;line-height:1.4;}
+</style>
+
+<h2 class="sr-only">Risk case file RCF-2025-007 — complete supporting documentation suite including investigation report, CDD exception memo, STR assessment, EDD package, corrective action plan, ARC board report, and audit trail</h2>
+
+<div class="shell">
+<div style="background:#7A1F1F;color:#FFFFFF;padding:10px 16px;font-size:11.5px;line-height:1.5;border-radius:6px 6px 0 0;">⚠ <strong>Fictional company &amp; data — independent portfolio exercise by Divan Gerber.</strong> Acme/Apex-style entity names, client names (e.g. "T. Nkosi"), amounts, and all in-story personnel (including "Zanele Mabuza" as Head of GRC) are invented for this scenario. Not a role I have held, not a real investigation, and not real client, employee, or regulatory data.</div>
+
+<div class="top-strip">
+  <div class="top-strip-left">
+    <div style="width:28px;height:28px;border:1.5px solid #C4933F;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#854F0B;">ZM</div>
+    <div>
+      <div style="font-size:11px;font-weight:500;color:var(--color-text-primary);">Case file RCF-2025-007 — supporting documentation</div>
+      <div style="font-size:10px;color:var(--color-text-secondary);">CDD process breakdown · undetected high-risk client onboarding</div>
+    </div>
+  </div>
+  <span class="watermark">Confidential · GRC restricted</span>
+</div>
+
+<div class="doc-nav">
+  <div class="doc-btn active" onclick="showDoc('inv')"><span class="dot" style="background:#A32D2D;"></span>Investigation report</div>
+  <div class="doc-btn" onclick="showDoc('cdd-exception')"><span class="dot" style="background:#854F0B;"></span>CDD exception memo</div>
+  <div class="doc-btn" onclick="showDoc('str-assessment')"><span class="dot" style="background:#185FA5;"></span>STR assessment</div>
+  <div class="doc-btn" onclick="showDoc('edd-package')"><span class="dot" style="background:#0F6E56;"></span>EDD package summary</div>
+  <div class="doc-btn" onclick="showDoc('cap')"><span class="dot" style="background:#3B6D11;"></span>Corrective action plan</div>
+  <div class="doc-btn" onclick="showDoc('arc-report')"><span class="dot" style="background:#0C447C;"></span>ARC board summary</div>
+  <div class="doc-btn" onclick="showDoc('audit-trail')"><span class="dot" style="background:#5F5E5A;"></span>Audit trail</div>
+</div>
+
+<!-- INVESTIGATION REPORT -->
+<div id="doc-inv" class="doc-content active">
+  <div class="doc-header">
+    <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;letter-spacing:0.06em;text-transform:uppercase;">Internal investigation report · INV-2025-007</div>
+    <div class="doc-title">Failure to conduct enhanced due diligence on a politically exposed person — investigation findings and root cause analysis</div>
+    <div class="doc-meta">
+      <span class="meta-item">GRC / Compliance</span><span class="meta-sep">·</span>
+      <span class="meta-item">14 April 2025 — 2 May 2025</span><span class="meta-sep">·</span>
+      <span class="meta-item">Investigator: K. Dlamini (MLCO)</span><span class="meta-sep">·</span>
+      <span class="meta-item">Reviewed: D. Gerber (Head of GRC)</span><span class="meta-sep">·</span>
+      <span class="bdg b-r">High severity</span>
+      <span class="bdg b-a">Near miss</span>
+    </div>
+  </div>
+  <div class="doc-body">
+
+    <div class="section">
+      <div class="section-title">1 · Executive summary</div>
+      <div class="prose">This report documents the findings of an internal investigation into the onboarding of client T. Nkosi on 15 March 2025, which resulted in a R1,800,000 investment being accepted and an account being activated without the Enhanced Due Diligence (EDD) and CEO approval required for Politically Exposed Persons (PEPs) under FICA section 21B and the Group AML Programme. The investigation found no single point of failure — three independent control gaps operated in combination, and it is the view of the MLCO that any one of them, had it been functioning as designed, would have been sufficient to prevent the onboarding from proceeding without EDD.</div>
+      <div class="prose">The investigation was triggered by a transaction monitoring alert on 14 April 2025 identifying a suspicious third-party redemption pattern — 30 days after the account had been activated and the R1.8M received. The MLCO confirmed the client is a former Deputy Minister of Public Works whose de-PEPing period had not expired. What made this case operationally difficult was the ambiguity at the point of detection: the transaction pattern was consistent with layering, but it was also consistent with a legitimate dividend payment. That ambiguity shaped the regulatory decision-making that followed. The incident constitutes a near miss — no confirmed regulatory breach occurred, the account was placed on hold immediately, and a voluntary disclosure was made to the FIC on 22 April 2025.</div>
+      <div class="alert-box amber">
+        <div class="ab-bar"></div>
+        <div class="ab-body">
+          <div class="ab-title">Finding: three concurrent control failures permitted this onboarding to proceed without EDD</div>
+          <div class="ab-text">The CDD form lacked a directorship field; PEP screening was not extended to connected entities; and the R1M MLCO sign-off policy was not followed. No single control failure would have been sufficient alone — the combination created a gap through which a PEP relationship passed undetected for 30 days. The MLCO's view: if three controls fail at once, the issue is design — not people. This was not a case of an individual making a single error. It was a case of a workflow that could not catch a PEP regardless of who was sitting at the desk.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">2 · Background and chronology</div>
+      <div class="field"><div class="fl">Client identity</div><div class="fv">T. Nkosi — natural person, South African national. Former Deputy Minister of Public Works (left office January 2023). Beneficial owner of Nkosi Capital (Pty) Ltd (CIPC confirmed).</div></div>
+      <div class="field"><div class="fl">Onboarding date</div><div class="fv">15 March 2025 — Distribution branch. Onboarding officer: name on file with HR.</div></div>
+      <div class="field"><div class="fl">Investment received</div><div class="fv">18 March 2025 — R1,800,000 EFT from Nkosi Capital (Pty) Ltd. Account activated same day.</div></div>
+      <div class="field"><div class="fl">Detection date</div><div class="fv">14 April 2025 — automated transaction monitoring alert (TM-2025-0847). MLCO notified 10:18. Investigation concluded 14:05. Account held 14:22.</div></div>
+      <div class="field"><div class="fl">Time undetected</div><div class="fv">30 days — from account activation (18 March) to detection (14 April 2025).</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">3 · Root cause analysis — five whys</div>
+      <div class="numbered-item">
+        <div class="n-num">1</div>
+        <div class="n-body"><div class="n-title">Why was EDD not triggered?</div><div class="n-text">The customer risk score was calculated as 42/100 (medium risk). EDD is only triggered for scores of 61 and above, or a positive PEP flag. Neither condition was met because the inputs were incomplete.</div></div>
+      </div>
+      <div class="numbered-item">
+        <div class="n-num">2</div>
+        <div class="n-body"><div class="n-title">Why was the risk score incorrect?</div><div class="n-text">The PEP flag was not raised because the WorldCheck screening was conducted on the natural person's name only. The intermediate company "Nkosi Capital (Pty) Ltd" was not screened. The true score, including PEP status, would have been 82/100 — mandatory EDD and CEO approval.</div></div>
+      </div>
+      <div class="numbered-item">
+        <div class="n-num">3</div>
+        <div class="n-body"><div class="n-title">Why was the connected company not screened?</div><div class="n-text">The CDD onboarding form (v4.1) did not include a mandatory field requiring disclosure of directorships or connected entities. The onboarding officer had no basis on which to identify or screen Nkosi Capital (Pty) Ltd.</div></div>
+      </div>
+      <div class="numbered-item">
+        <div class="n-num">4</div>
+        <div class="n-body"><div class="n-title">Why did the R1M MLCO sign-off control not catch this?</div><div class="n-text">The R1,800,000 investment required MLCO review per Group AML Policy A-03 clause 4.2. The onboarding officer was unaware of this requirement — it was not reflected in the onboarding checklist used by Distribution staff, and no system gate existed to enforce it. There was a direct operational disconnect here: the policy said one thing, the checklist said nothing. A control that relies on staff memorising a policy that is not in their workflow is not functioning as a control. In practice it relied entirely on individual memory — and in this case that memory was absent.</div></div>
+      </div>
+      <div class="numbered-item" style="margin-bottom:0;">
+        <div class="n-num">5</div>
+        <div class="n-body"><div class="n-title">Why was the non-matching EFT source not escalated?</div><div class="n-text">The R1.8M EFT was received from "Nkosi Capital (Pty) Ltd" — a company name that does not match the natural person account holder. Group policy requires escalation to the MLCO where the source of funds account name does not match the client. The onboarding officer did not recognise this as a trigger. The CDD training had not covered this scenario with sufficient specificity.</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">4 · Contributing factors</div>
+      <div class="field"><div class="fl">Form design gap</div><div class="fv">CDD form v4.1 last updated 2022. No directorship or corporate vehicle field. PEP screening relies entirely on the natural person name — no mechanism to capture associated entities.</div></div>
+      <div class="field"><div class="fl">Training gap</div><div class="fv">Annual FICA training covers PEP concepts at a general level. No role-specific training covering the non-matching EFT source escalation trigger or the R1M MLCO sign-off requirement had been delivered to Distribution onboarding staff in the current training year. The gap is notable: the policy existed, the training existed, but neither had been translated into the operational reality of a Distribution onboarding desk. There was also some ambiguity in the training materials — the non-matching EFT scenario was described in general terms without a worked example that would have made the trigger recognisable in practice.</div></div>
+      <div class="field"><div class="fl">System gap</div><div class="fv">No system-enforced gate existed for the R1M MLCO approval requirement. The requirement was documented in the AML policy but was not embedded in the account activation workflow. This is the most significant structural gap identified in this investigation. A policy-only control — with no system enforcement and no checklist prompt — cannot be relied upon as a control in any meaningful sense. The account activation system permitted the R1.8M investment to be processed without any MLCO notification being generated.</div></div>
+      <div class="field"><div class="fl">Supervisory gap</div><div class="fv">The Distribution team supervisor did not review this onboarding file before account activation. Peer review was not a documented requirement for large-value accounts. No second-level sign-off existed in the Distribution workflow.</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">5 · Conclusion and recommendations</div>
+      <div class="prose">The investigation finds that three control gaps operated simultaneously to permit the onboarding of a PEP without EDD. No single control gap would have been sufficient in isolation — the MLCO sign-off control, if correctly applied, would have caught the matter even if the form gap and screening gap persisted. The investigation finds no evidence of intentional circumvention of controls by any individual. The onboarding officer's conduct is assessed as negligent rather than deliberate. However, the MLCO notes that framing this as an individual failing would be the wrong conclusion. The workflow contained no reliable mechanism to prompt the right behaviour — and when three controls fail under the same set of facts, the issue is design, not people.</div>
+      <div class="prose">The detection of this matter by the transaction monitoring system is noted. However, detection working does not mean the control environment is healthy. The preventive layer failed entirely; it was the detective layer that caught the risk. That inversion — where the last line of defence becomes the first line of effective response — is not a sustainable control posture. The broader implication is that manual process compliance will continue to create preventive control gaps until the key requirements are system-enforced. This was not just an incident. It was a signal about control maturity.</div>
+      <div class="prose">Recommendations: see Corrective Action Plan (document CAP-2025-007) for the six remediation actions approved by Zanele Mabuza on 20 April 2025 and their implementation status.</div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sig-row">
+      <div class="sig-box"><div class="sig-name">Kagiso Dlamini</div><div class="sig-role">MLCO — Investigating officer</div><div class="sig-date">2 May 2025</div></div>
+      <div class="sig-box"><div class="sig-name">Zanele Mabuza</div><div class="sig-role">Head of GRC — Reviewed and approved</div><div class="sig-date">5 May 2025</div></div>
+      <div class="sig-box"><div class="sig-name">Dr. N. Sithole</div><div class="sig-role">ARC Chair — Received</div><div class="sig-date">6 May 2025</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CDD EXCEPTION MEMO -->
+<div id="doc-cdd-exception" class="doc-content">
+  <div class="doc-header">
+    <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;letter-spacing:0.06em;text-transform:uppercase;">Internal memorandum · MEM-2025-041</div>
+    <div class="doc-title">CDD exception notice — client T. Nkosi — account on hold pending EDD completion</div>
+    <div class="doc-meta">
+      <span class="meta-item">To: S. Dlamini (CEO), Distribution Head</span><span class="meta-sep">·</span>
+      <span class="meta-item">From: K. Dlamini (MLCO)</span><span class="meta-sep">·</span>
+      <span class="meta-item">Date: 14 April 2025</span><span class="meta-sep">·</span>
+      <span class="bdg b-r">Immediate action</span>
+    </div>
+  </div>
+  <div class="doc-body">
+
+    <div class="section">
+      <div class="section-title">Purpose</div>
+      <div class="prose">This memorandum formally notifies senior management that the account of client T. Nkosi (account number XXXX-4421) has been placed on hold with immediate effect following the identification of a CDD deficiency. No transactions may be processed on this account until this notice is formally closed by the MLCO.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Deficiency identified</div>
+      <div class="field"><div class="fl">CDD status</div><div class="fv">Incomplete — standard CDD only. No EDD conducted. No CEO approval obtained.</div></div>
+      <div class="field"><div class="fl">PEP status confirmed</div><div class="fv">T. Nkosi is a former Deputy Minister of Public Works (left office January 2023). De-PEPing period of 12 months has not yet expired. Client qualifies as a domestic PEP under FICA s1 and Group AML Programme A-04.</div></div>
+      <div class="field"><div class="fl">Corporate vehicle</div><div class="fv">Funds received from Nkosi Capital (Pty) Ltd — confirmed as beneficially owned by client (CIPC search 14 April 2025). Company not screened at onboarding.</div></div>
+      <div class="field"><div class="fl">Corrected risk score</div><div class="fv">82/100 (PEP / extreme risk) — requires full EDD package and CEO approval before any further transactions.</div></div>
+      <div class="field"><div class="fl">Account hold date/time</div><div class="fv">14 April 2025 at 14:22 — implemented by MLCO. No further transactions will be processed until the MLCO issues a formal release.</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Regulatory position</div>
+      <div class="alert-box red">
+        <div class="ab-bar"></div>
+        <div class="ab-body">
+          <div class="ab-title">FICA non-compliance — EDD not conducted for PEP (s21B)</div>
+          <div class="ab-text">Section 21B of FICA requires that an accountable institution must, before establishing a business relationship with a PEP or processing a transaction for a PEP, obtain senior management approval, take reasonable measures to establish the source of the client's wealth, and conduct enhanced ongoing monitoring. None of these measures were applied at onboarding.</div>
+        </div>
+      </div>
+      <div class="prose">Legal Counsel has advised that the voluntary disclosure to the FIC, combined with immediate account hold and expedited EDD completion, represents the appropriate response. The FIC voluntary disclosure is being submitted simultaneously with this memorandum (see document FIC-VD-2025-041).</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Actions required</div>
+      <div class="check-item"><div class="chk ck-y">✓</div><div class="chk-body"><div class="chk-title">Account placed on hold — 14 Apr 2025</div><div class="chk-desc">No transactions to be processed. Redemption request (R420K to third-party account) declined pending MLCO clearance.</div></div></div>
+      <div class="check-item"><div class="chk ck-p">→</div><div class="chk-body"><div class="chk-title">EDD package — to be completed by 30 April 2025</div><div class="chk-desc">Source of wealth verification, adverse media search, UBO confirmation, MLCO recommendation to be prepared by MLCO. Extended to 30 June 2025 given complexity of corporate structure.</div></div></div>
+      <div class="check-item"><div class="chk ck-p">→</div><div class="chk-body"><div class="chk-title">CEO approval — required before account reactivation</div><div class="chk-desc">Per Group AML Programme A-04 and PEP Policy, CEO (S. Dlamini) must approve in writing before any further transactions are permitted. MLCO to present recommendation to CEO.</div></div></div>
+      <div class="check-item"><div class="chk ck-p">→</div><div class="chk-body"><div class="chk-title">FIC voluntary disclosure — 22 April 2025</div><div class="chk-desc">MLCO and Legal Counsel to submit voluntary disclosure to FIC via goAML. Zanele Mabuza and CEO to approve submission before filing.</div></div></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sig-row">
+      <div class="sig-box"><div class="sig-name">Kagiso Dlamini</div><div class="sig-role">MLCO</div><div class="sig-date">14 April 2025</div></div>
+      <div class="sig-box"><div class="sig-name">Zanele Mabuza</div><div class="sig-role">Head of GRC — Endorsed</div><div class="sig-date">14 April 2025</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- STR ASSESSMENT -->
+<div id="doc-str-assessment" class="doc-content">
+  <div class="doc-header">
+    <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;letter-spacing:0.06em;text-transform:uppercase;">STR assessment memo · STR-ASSESS-2025-007</div>
+    <div class="doc-title">Suspicious transaction report assessment — client T. Nkosi — conclusion: no STR filed, voluntary disclosure submitted</div>
+    <div class="doc-meta">
+      <span class="meta-item">Prepared by: K. Dlamini (MLCO)</span><span class="meta-sep">·</span>
+      <span class="meta-item">Reviewed by: D. Gerber · Legal Counsel</span><span class="meta-sep">·</span>
+      <span class="meta-item">Date: 18 April 2025</span><span class="meta-sep">·</span>
+      <span class="bdg b-b">Regulatory assessment</span>
+    </div>
+  </div>
+  <div class="doc-body">
+
+    <div class="section">
+      <div class="section-title">Legal obligation — FICA section 29</div>
+      <div class="prose">Section 29 of FICA imposes a legal obligation on any person who carries out a transaction on behalf of an accountable institution to report to the FIC if they know or suspect that the transaction involves proceeds of unlawful activities, is related to money laundering or terrorist financing, or will be used in connection therewith. The obligation is triggered by reasonable suspicion — not proof.</div>
+      <div class="prose">The MLCO is required to assess all transaction monitoring alerts and unusual activity to determine whether reasonable grounds for suspicion exist. This document records that assessment for the T. Nkosi transaction monitoring alert (TM-2025-0847).</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Facts assessed</div>
+      <div class="field"><div class="fl">Alert type</div><div class="fv">Third-party redemption — partial redemption of R420,000 to a payee account not matching the original funding source (Nkosi Capital Pty Ltd) and not held in the client's name.</div></div>
+      <div class="field"><div class="fl">Transaction pattern</div><div class="fv">Large deposit (R1.8M, 18 March), followed 27 days later by partial redemption (R420K, 14 April) to a different third-party account. No investment activity in between. Pattern is consistent with the "layering" typology but is also consistent with a legitimate partial divestment.</div></div>
+      <div class="field"><div class="fl">Client explanation sought</div><div class="fv">Client contacted via Distribution on 14 April 2025. Client explains the redemption is a legitimate dividend payment to a business associate. No supporting documentation provided at this stage. Account placed on hold before the redemption was processed.</div></div>
+      <div class="field"><div class="fl">PEP status</div><div class="fv">Client is a former Deputy Minister. PEP status alone does not constitute evidence of criminal activity. The MLCO notes that many PEPs engage in entirely legitimate financial transactions.</div></div>
+      <div class="field"><div class="fl">Adverse media</div><div class="fv">No adverse media found on T. Nkosi or Nkosi Capital (Pty) Ltd in the WorldCheck extended search, internet search, or commercial news database. No pending criminal proceedings, regulatory findings, or negative press.</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">MLCO assessment — STR decision</div>
+      <div class="alert-box blue">
+        <div class="ab-bar"></div>
+        <div class="ab-body">
+          <div class="ab-title">Conclusion: no STR filed — reasonable suspicion threshold not met</div>
+          <div class="ab-text">The transaction monitoring alert identified an unusual redemption pattern. However, after investigating all available information, the MLCO does not have reasonable grounds to suspect that the funds are proceeds of unlawful activity or are connected to money laundering. This was not a straightforward conclusion. The pattern — a large deposit followed 27 days later by a partial redemption to a non-matching third-party account — is a recognised typology. The decision not to file rested on the absence of adverse media, the plausibility of the client's explanation, and the fact that the deficiency was in the CDD process, not in the transaction itself. The MLCO and Head of GRC reviewed this distinction carefully with Legal Counsel before concluding that an STR was not warranted. The decision not to file an STR is documented here in accordance with the MLCO's obligation to record all "reviewed — not filed" decisions.</div>
+        </div>
+      </div>
+      <div class="prose">Key factors in the decision: the suspicious element is the CDD deficiency (failure to conduct EDD on a PEP), not the transaction itself. The appropriate regulatory response for the CDD deficiency is a voluntary disclosure to the FIC — not an STR. If, during the EDD completion process, information emerges that changes this assessment, an STR will be filed immediately.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Alternative regulatory action — voluntary disclosure</div>
+      <div class="prose">In lieu of an STR, the MLCO and Zanele Mabuza determined that a voluntary disclosure to the FIC (proactive disclosure framework) was the appropriate regulatory response to the CDD failure. This approach:</div>
+      <div class="indent-block">
+        (a) Demonstrates good faith and proactive compliance by the institution.<br>
+        (b) Accurately characterises the nature of the failure — a CDD process breakdown, not a suspicious transaction.<br>
+        (c) Avoids the risk of filing a misleading STR by conflating a compliance deficiency with suspicion of criminal activity.<br>
+        (d) Is consistent with the FIC's published guidance on the treatment of compliance failures versus suspicious transactions.
+      </div>
+      <div class="prose">Legal Counsel reviewed and endorsed this approach on 16 April 2025. Voluntary disclosure filed 22 April 2025 via goAML. FIC reference: FIC/2025/VD/041.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Ongoing monitoring obligation</div>
+      <div class="prose">This assessment will be reviewed if any of the following occur: (a) client provides documentation of the redemption that does not corroborate the stated purpose; (b) EDD process reveals adverse information about the client or Nkosi Capital (Pty) Ltd; (c) further unusual transactions are identified after account reactivation. If any of these conditions arise, the MLCO will re-open this assessment and file an STR if reasonable grounds then exist.</div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sig-row">
+      <div class="sig-box"><div class="sig-name">Kagiso Dlamini</div><div class="sig-role">MLCO — Assessment author</div><div class="sig-date">18 April 2025</div></div>
+      <div class="sig-box"><div class="sig-name">Zanele Mabuza</div><div class="sig-role">Head of GRC — Reviewed</div><div class="sig-date">19 April 2025</div></div>
+      <div class="sig-box"><div class="sig-name">Legal Counsel</div><div class="sig-role">Legal review</div><div class="sig-date">16 April 2025</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- EDD PACKAGE -->
+<div id="doc-edd-package" class="doc-content">
+  <div class="doc-header">
+    <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;letter-spacing:0.06em;text-transform:uppercase;">EDD package — confidential · EDD-2025-007</div>
+    <div class="doc-title">Enhanced due diligence package — T. Nkosi — PEP (domestic) — MLCO recommendation to CEO</div>
+    <div class="doc-meta">
+      <span class="meta-item">Prepared: K. Dlamini (MLCO)</span><span class="meta-sep">·</span>
+      <span class="meta-item">Period: 30 April — 30 June 2025</span><span class="meta-sep">·</span>
+      <span class="meta-item">Decision required: CEO approval before account reactivation</span><span class="meta-sep">·</span>
+      <span class="bdg b-t">EDD complete</span>
+    </div>
+  </div>
+  <div class="doc-body">
+
+    <div class="section">
+      <div class="section-title">Client identification</div>
+      <div class="field"><div class="fl">Full name</div><div class="fv">Thabo Nkosi (ID on file — redacted in this document)</div></div>
+      <div class="field"><div class="fl">Date of birth</div><div class="fv">Redacted — on file in CDD system</div></div>
+      <div class="field"><div class="fl">Nationality</div><div class="fv">South African</div></div>
+      <div class="field"><div class="fl">PEP category</div><div class="fv">Domestic PEP — former Deputy Minister of Public Works (RSA government). Left office January 2023. De-PEPing period: 12 months minimum post-departure (per AML Programme A-04). Assessment date: 14 April 2025 — within de-PEPing period.</div></div>
+      <div class="field"><div class="fl">Connected entity</div><div class="fv">Nkosi Capital (Pty) Ltd — Registration 2018/XXXXX. Client is the sole director and beneficial owner (confirmed: CIPC registry search 14 April 2025).</div></div>
+      <div class="field"><div class="fl">Residential address</div><div class="fv">Sandton, Gauteng (confirmed via utility bill, March 2025)</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Source of wealth — independent verification</div>
+      <div class="field"><div class="fl">Declared source</div><div class="fv">Client declared funds originate from distributions received from Nkosi Capital (Pty) Ltd, which holds property and equity investments.</div></div>
+      <div class="field"><div class="fl">Documentation obtained</div><div class="fv">Three years of audited financial statements for Nkosi Capital (Pty) Ltd (FY2022, FY2023, FY2024). SARS tax clearance certificate (current). Company bank statement (3 months). Dividend resolution signed by sole director.</div></div>
+      <div class="field"><div class="fl">Verification outcome</div><div class="fv">Financial statements reviewed by MLCO and CFO. The company holds legitimate property assets (3 commercial properties in Johannesburg and Cape Town) and a diversified equity portfolio. Revenue streams are consistent with the declared source. No unexplained inflows identified. Audited by a registered CA(SA) firm.</div></div>
+      <div class="field"><div class="fl">Wealth plausibility</div><div class="fv">The R1.8M investment amount is consistent with the company's disclosed income and asset base. No evidence of funds disproportionate to legitimate business activities.</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Adverse media and reputational screening</div>
+      <div class="field"><div class="fl">WorldCheck (natural person)</div><div class="fv">No adverse findings. PEP status confirmed (domestic, former). No sanctions, no criminal history, no negative regulatory findings.</div></div>
+      <div class="field"><div class="fl">WorldCheck (corporate)</div><div class="fv">Nkosi Capital (Pty) Ltd — no adverse findings. No connection to sanctioned parties or known shell company networks.</div></div>
+      <div class="field"><div class="fl">Internet search</div><div class="fv">Search conducted in English. Public record includes news coverage of ministerial career — no negative press. No reports of corruption, fraud, or regulatory sanctions. Media coverage consistent with a career politician who left public office without controversy.</div></div>
+      <div class="field"><div class="fl">SAPS criminal check</div><div class="fv">No criminal record (confirmation reference on file). Clean.</div></div>
+      <div class="field"><div class="fl">Overall reputational assessment</div><div class="fv">Low reputational risk. No red flags identified in any screening channel.</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Ultimate beneficial owner (UBO) confirmation</div>
+      <div class="prose">T. Nkosi is the sole natural person holding 100% of the voting rights and economic interest in Nkosi Capital (Pty) Ltd. No nominee arrangements. No sub-holdings or trust structures. UBO chain terminates at the natural person — no further tracing required. CIPC beneficial ownership register confirms alignment with the client's declarations.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">MLCO recommendation</div>
+      <div class="alert-box green">
+        <div class="ab-bar"></div>
+        <div class="ab-body">
+          <div class="ab-title">Recommendation: continue the business relationship with enhanced monitoring</div>
+          <div class="ab-text">Having completed all EDD steps, the MLCO recommends that the business relationship with T. Nkosi be continued. Source of wealth is verified and plausible. No adverse media, criminal history, or sanctions exist. The CDD failure was a process gap, not evidence of client misconduct. Enhanced monitoring is appropriate given PEP status. Monthly review by MLCO. CEO approval required before account reactivation.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Ongoing monitoring obligations — PEP enhanced monitoring</div>
+      <div class="field"><div class="fl">Review frequency</div><div class="fv">Monthly — MLCO reviews all transactions for unusual patterns, third-party redemptions, and amounts inconsistent with expected investment behaviour.</div></div>
+      <div class="field"><div class="fl">Annual EDD refresh</div><div class="fv">Full EDD package to be refreshed annually. Next due: June 2026.</div></div>
+      <div class="field"><div class="fl">CEO re-approval</div><div class="fv">CEO to re-approve continuation of the PEP relationship annually.</div></div>
+      <div class="field"><div class="fl">De-PEPing assessment</div><div class="fv">January 2026 — 12 months after client left ministerial office. MLCO to assess whether enhanced monitoring can be reduced, or whether the risk profile warrants continued PEP classification.</div></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sig-row">
+      <div class="sig-box"><div class="sig-name">Kagiso Dlamini</div><div class="sig-role">MLCO — Recommends approval</div><div class="sig-date">30 June 2025</div></div>
+      <div class="sig-box"><div class="sig-name">Zanele Mabuza</div><div class="sig-role">Head of GRC — Endorsed</div><div class="sig-date">1 July 2025</div></div>
+      <div class="sig-box"><div class="sig-name">S. Dlamini</div><div class="sig-role">CEO — Approved</div><div class="sig-date">2 July 2025</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CORRECTIVE ACTION PLAN -->
+<div id="doc-cap" class="doc-content">
+  <div class="doc-header">
+    <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;letter-spacing:0.06em;text-transform:uppercase;">Corrective action plan · CAP-2025-007</div>
+    <div class="doc-title">Corrective action plan — CDD process breakdown — RCF-2025-007</div>
+    <div class="doc-meta">
+      <span class="meta-item">Approved: D. Gerber (Head of GRC)</span><span class="meta-sep">·</span>
+      <span class="meta-item">20 April 2025</span><span class="meta-sep">·</span>
+      <span class="meta-item">ARC endorsed: 22 April 2025</span><span class="meta-sep">·</span>
+      <span class="bdg b-t">5 of 6 complete</span>
+    </div>
+  </div>
+  <div class="doc-body">
+
+    <div class="section">
+      <div class="section-title">Summary status</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:4px;">
+        <div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);text-align:center;">
+          <div style="font-size:22px;font-weight:500;color:#3B6D11;font-family:var(--font-mono);">5</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);">Complete</div>
+        </div>
+        <div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);text-align:center;">
+          <div style="font-size:22px;font-weight:500;color:#854F0B;font-family:var(--font-mono);">1</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);">Ongoing</div>
+        </div>
+        <div style="padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);text-align:center;">
+          <div style="font-size:22px;font-weight:500;color:#A32D2D;font-family:var(--font-mono);">0</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);">Overdue</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Action register</div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th>Ref</th><th>Action</th><th>Owner</th><th>Target</th><th>Completed</th><th>Verification</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">R-01</td><td>Redesign CDD form v4.2 — add mandatory directorship, beneficial ownership, and connected entity fields. No account can be activated without these fields completed.</td><td>Naledi Pieterse / Legal</td><td>15 May 2025</td><td>15 May 2025</td><td>CDD form v4.2 signed off by GRC Committee. Training completed 22 May 2025. 100% staff sign-off.</td><td><span class="bdg b-g">Complete</span></td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">R-02</td><td>Update AML Programme A-04 — mandatory WorldCheck screening for all entities disclosed in CDD form and for any account where EFT source name does not match the client name.</td><td>K. Dlamini / Legal</td><td>20 May 2025</td><td>20 May 2025</td><td>AML Programme v4.2 clause 3.4 updated. MLCO sign-off. Staff briefing distributed to Distribution 20 May 2025.</td><td><span class="bdg b-g">Complete</span></td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">R-03</td><td>Configure investment processing system to enforce MLCO approval as a mandatory system gate for all investments of R1M or above. Cannot be bypassed. Automated MLCO alert.</td><td>IT Manager / K. Dlamini</td><td>30 Apr 2025</td><td>30 Apr 2025</td><td>IT change CR-2025-047. System test passed 30 Apr 2025. MLCO notification workflow confirmed active. AML manual updated.</td><td><span class="bdg b-g">Complete</span></td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">R-04</td><td>Onboarding officer: formal written warning. Targeted retraining on AML programme, CDD procedures, PEP identification, and source of funds escalation triggers. Distribution team briefing.</td><td>HR / D. Gerber</td><td>10 May 2025</td><td>10 May 2025</td><td>Written warning on HR file. Retraining certificate issued. 12 Distribution staff briefed. Attendance register on file.</td><td><span class="bdg b-g">Complete</span></td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">R-05</td><td>Retrospective CDD review — all medium and high-risk accounts onboarded between January and April 2025. Identify any other accounts where directorship questions were not captured.</td><td>K. Dlamini</td><td>15 Jun 2025</td><td>15 Jun 2025</td><td>62 accounts reviewed. 3 minor CDD updates required — all completed. No additional EDD cases identified. MLCO sign-off on review. GRC Committee report 22 Jun 2025.</td><td><span class="bdg b-g">Complete</span></td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">R-06</td><td>Enhanced monitoring — T. Nkosi account. Monthly transaction review by MLCO. Annual EDD refresh. CEO re-approval annually. De-PEPing assessment January 2026.</td><td>K. Dlamini</td><td>Ongoing</td><td>Ongoing</td><td>Monthly review commenced July 2025. First report due to ARC Q3 2025. De-PEPing calendar entry confirmed.</td><td><span class="bdg b-a">Ongoing</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Verification and sign-off</div>
+      <div class="prose">Zanele Mabuza conducted a verification review of all completed actions on 20 June 2025. All five completed actions were confirmed as fully implemented and effective. The retrospective review (R-05) found no additional cases — providing confidence that the RCF-2025-007 case was isolated to a single onboarding officer rather than a systemic team-wide failure. The corrective action plan will remain open until the R-06 de-PEPing assessment is completed in January 2026.</div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sig-row">
+      <div class="sig-box"><div class="sig-name">Zanele Mabuza</div><div class="sig-role">Head of GRC — Plan owner</div><div class="sig-date">20 April 2025</div></div>
+      <div class="sig-box"><div class="sig-name">Dr. N. Sithole</div><div class="sig-role">ARC Chair — Endorsed</div><div class="sig-date">22 April 2025</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ARC BOARD SUMMARY -->
+<div id="doc-arc-report" class="doc-content">
+  <div class="doc-header">
+    <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;letter-spacing:0.06em;text-transform:uppercase;">Board / ARC report extract · Q2 GRC report — section 4.3</div>
+    <div class="doc-title">Compliance incident summary — CDD process breakdown — RCF-2025-007 — Q2 2025 ARC report</div>
+    <div class="doc-meta">
+      <span class="meta-item">Prepared by: D. Gerber (Head of GRC)</span><span class="meta-sep">·</span>
+      <span class="meta-item">For: Audit and Risk Committee</span><span class="meta-sep">·</span>
+      <span class="meta-item">Date: July 2025 (Q2 board cycle)</span><span class="meta-sep">·</span>
+      <span class="bdg b-n">Confidential — board restricted</span>
+    </div>
+  </div>
+  <div class="doc-body">
+
+    <div class="section">
+      <div class="section-title">Executive summary for the Audit and Risk Committee</div>
+      <div class="prose">The Head of GRC brings to the Committee's attention a compliance near miss identified in April 2025. A client subsequently confirmed as a Politically Exposed Person (PEP) was onboarded in March 2025 without the Enhanced Due Diligence (EDD) and CEO approval required under FICA section 21B. The deficiency was identified through the Group's automated transaction monitoring system 30 days after account activation. The account was immediately placed on hold, EDD has since been completed, and a voluntary disclosure was made to the Financial Intelligence Centre. All corrective actions have been implemented.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Nature of the incident</div>
+      <div class="field"><div class="fl">Classification</div><div class="fv">Near miss — regulatory breach avoided through detective control (transaction monitoring). No confirmed FICA violation. No regulatory sanction received.</div></div>
+      <div class="field"><div class="fl">Regulatory exposure</div><div class="fv">Had this not been self-detected, a sustained FICA s21B breach would have existed for a minimum of 12 months (until the next scheduled CDD review). Potential administrative penalty: up to R10M per FICA s68. Reputational exposure: material if identified in a FIC or FSCA inspection.</div></div>
+      <div class="field"><div class="fl">Financial impact</div><div class="fv">None — account held before any suspicious transaction was processed. R1.8M secured throughout. No loss.</div></div>
+      <div class="field"><div class="fl">FIC response</div><div class="fv">Voluntary disclosure acknowledged (FIC/2025/VD/041). No formal action initiated. FIC's response confirms that the proactive disclosure approach was appropriate.</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Control environment assessment</div>
+      <div class="prose">The incident revealed three concurrent preventive control failures: (1) a CDD form design gap absent directorship and connected entity fields, (2) PEP and sanctions screening limited to the natural person rather than associated entities, and (3) a mandatory R1M MLCO sign-off requirement that existed in policy but was not reflected in the Distribution onboarding checklist and was not enforced by the system. It is the Head of GRC's assessment that if three controls fail simultaneously under the same set of facts, the issue is design — not people. The onboarding officer had no reliable mechanism in their workflow to identify these requirements. Critically, the transaction monitoring detective control performed as designed and prevented the failure from becoming a confirmed breach. However, detection working does not mean the control environment is healthy. The preventive layer failed entirely in this case — the detective layer was the only thing that caught it. The incident highlights a known structural weakness in the Group's compliance maturity: an over-reliance on manual process adherence where system enforcement would be materially more reliable.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Remediation — status</div>
+      <div class="check-item"><div class="chk ck-y">✓</div><div class="chk-body"><div class="chk-title">CDD form v4.2 — directorship fields added and staff trained</div><div class="chk-desc">Complete 15 May 2025. 100% Distribution staff training completed.</div></div></div>
+      <div class="check-item"><div class="chk ck-y">✓</div><div class="chk-body"><div class="chk-title">R1M MLCO system gate — implemented</div><div class="chk-desc">Complete 30 April 2025. No large-value investment can be processed without MLCO approval in the system.</div></div></div>
+      <div class="check-item"><div class="chk ck-y">✓</div><div class="chk-body"><div class="chk-title">Retrospective review — 62 accounts — no additional cases</div><div class="chk-desc">Complete 15 June 2025. MLCO confirms this was an isolated failure, not a systemic team issue.</div></div></div>
+      <div class="check-item"><div class="chk ck-p">→</div><div class="chk-body"><div class="chk-title">Enhanced monitoring of T. Nkosi account — ongoing</div><div class="chk-desc">Monthly MLCO review commenced. De-PEPing assessment due January 2026. Committee will receive a further update at Q4 2025.</div></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Broader risk implications</div>
+      <div class="prose">The Head of GRC draws the Committee's attention to two broader implications. First, this incident reinforces the case for the GRC technology platform investment (R1.8M, Board approved Q2 2025). We conducted a retrospective review across 62 accounts onboarded between January and April 2025 — confirming this was an isolated case — but the review itself should not provide undue comfort. The same workflow gaps that produced this near miss remain latent until system controls are fully implemented. Manual process compliance will continue to create preventive control gaps. The question is not whether another near miss is possible under the current model — it is when. Second, the transaction monitoring system performed as the last line of defence in this case. That is notable. It underlines the importance of maintaining the monitoring programme and accelerating the planned rules review to reduce false positives without reducing sensitivity to genuine risk patterns. The Committee should note that if this alert had not fired, the deficiency would not have been identified until the next scheduled CDD review — a minimum of 12 months. The regulatory exposure in that scenario — up to R10M per FICA s68 — was material.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Committee resolution requested</div>
+      <div class="indent-block">
+        The Audit and Risk Committee is requested to: (a) note the incident, its classification as a near miss, and the voluntary disclosure to the FIC; (b) note the completion of five of six corrective actions and the ongoing enhanced monitoring of the relevant client account; (c) endorse the Head of GRC's assessment that the incident does not constitute a material breach of FICA or any other applicable legislation; and (d) request a further update at the Q4 2025 ARC meeting confirming the de-PEPing assessment outcome for January 2026.
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sig-row">
+      <div class="sig-box"><div class="sig-name">Zanele Mabuza</div><div class="sig-role">Head of GRC</div><div class="sig-date">July 2025</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUDIT TRAIL -->
+<div id="doc-audit-trail" class="doc-content">
+  <div class="doc-header">
+    <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;letter-spacing:0.06em;text-transform:uppercase;">Audit trail · TRAIL-RCF-2025-007</div>
+    <div class="doc-title">Complete document and action audit trail — RCF-2025-007 — from detection to closure</div>
+    <div class="doc-meta">
+      <span class="meta-item">Maintained by: D. Gerber (Head of GRC)</span><span class="meta-sep">·</span>
+      <span class="meta-item">System: GRC records management</span><span class="meta-sep">·</span>
+      <span class="meta-item">Retention: permanent</span><span class="meta-sep">·</span>
+      <span class="bdg b-n">Immutable log</span>
+    </div>
+  </div>
+  <div class="doc-body">
+
+    <div class="section">
+      <div class="section-title">Document inventory — all 12 case documents</div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th>Doc ref</th><th>Document title</th><th>Author</th><th>Date</th><th>Reviewers</th><th>Classification</th><th>Location</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-001</td><td>CDD form v4.1 — T. Nkosi (original, deficient)</td><td>Onboarding officer</td><td>15 Mar 2025</td><td>K. Dlamini</td><td><span class="bdg b-r">Deficient</span></td><td>AML records system</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-002</td><td>Customer risk rating score sheet — initial (42/100)</td><td>Onboarding officer</td><td>15 Mar 2025</td><td>K. Dlamini</td><td><span class="bdg b-r">Incorrect score</span></td><td>AML records system</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-003</td><td>Investment application and EFT — R1.8M, Nkosi Capital</td><td>Onboarding officer</td><td>18 Mar 2025</td><td>K. Dlamini</td><td><span class="bdg b-r">Control failure</span></td><td>Investment system</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-004</td><td>Account activation record — no MLCO sign-off</td><td>System auto</td><td>18 Mar 2025</td><td>K. Dlamini</td><td><span class="bdg b-r">Control failure</span></td><td>Investment system</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-005</td><td>Transaction monitoring alert TM-2025-0847</td><td>TM system</td><td>14 Apr 2025</td><td>K. Dlamini</td><td><span class="bdg b-a">Detection</span></td><td>TM system log</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-006</td><td>MLCO investigation notes — PEP confirmed</td><td>K. Dlamini</td><td>14 Apr 2025</td><td>D. Gerber</td><td><span class="bdg b-a">Investigation</span></td><td>GRC records</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-007</td><td>GRC briefing note to CEO and ARC Chair</td><td>D. Gerber</td><td>15 Apr 2025</td><td>CEO, ARC Chair</td><td><span class="bdg b-b">Governance</span></td><td>GRC records</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-008</td><td>FIC voluntary disclosure — FIC/2025/VD/041</td><td>K. Dlamini</td><td>22 Apr 2025</td><td>D. Gerber, Legal</td><td><span class="bdg b-b">Regulatory</span></td><td>GRC records + FIC</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-009</td><td>EDD package — T. Nkosi (retrospective)</td><td>K. Dlamini</td><td>30 Jun 2025</td><td>D. Gerber, CEO</td><td><span class="bdg b-t">EDD complete</span></td><td>PEP register</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-010</td><td>CDD form v4.2 (redesigned — remediation)</td><td>N. Pieterse, Legal</td><td>15 May 2025</td><td>GRC Committee</td><td><span class="bdg b-g">Remediation</span></td><td>Policy library</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-011</td><td>IT system change CR-2025-047 (R1M gate)</td><td>IT Manager</td><td>30 Apr 2025</td><td>K. Dlamini</td><td><span class="bdg b-g">Remediation</span></td><td>IT change log</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:10px;">DOC-012</td><td>Onboarding officer performance record and retraining</td><td>HR / D. Gerber</td><td>10 May 2025</td><td>HR Director</td><td><span class="bdg b-g">Remediation</span></td><td>HR file — restricted</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Key decisions — decision log</div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th>Date / time</th><th>Decision</th><th>Decision maker</th><th>Basis</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:var(--font-mono);font-size:11px;white-space:nowrap;">14 Apr · 14:22</td><td>Account placed on hold with immediate effect</td><td>K. Dlamini (MLCO)</td><td>PEP confirmed, CDD deficient — FICA s21B requires immediate remediation</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:11px;white-space:nowrap;">15 Apr · 09:00</td><td>ARC Chair and CEO notified directly (bypass standard reporting cycle)</td><td>D. Gerber</td><td>Material compliance risk — ARC Chair entitled to immediate notification per GRC programme charter</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:11px;white-space:nowrap;">16 Apr</td><td>Voluntary FIC disclosure preferred over STR filing</td><td>D. Gerber + Legal Counsel</td><td>CDD deficiency not sufficient for reasonable suspicion threshold; proactive disclosure appropriate per FIC guidance</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:11px;white-space:nowrap;">20 Apr</td><td>Corrective action plan approved — six actions</td><td>D. Gerber (Head of GRC)</td><td>Root cause analysis confirmed three control gaps requiring systemic remediation</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:11px;white-space:nowrap;">22 Apr</td><td>FIC voluntary disclosure submitted</td><td>K. Dlamini (MLCO)</td><td>Approved by D. Gerber and CEO. Filed via goAML. Reference FIC/2025/VD/041</td></tr>
+            <tr><td style="font-family:var(--font-mono);font-size:11px;white-space:nowrap;">2 Jul 2025</td><td>Account reactivated — CEO approval granted</td><td>S. Dlamini (CEO)</td><td>EDD complete, MLCO recommendation accepted, enhanced monitoring in place. PEP relationship approved.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Regulatory correspondence log</div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th>Date</th><th>Regulator</th><th>Direction</th><th>Subject</th><th>Reference</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>22 Apr 2025</td><td>FIC</td><td><span class="bdg b-b" style="font-size:10px;">Outbound</span></td><td>Voluntary disclosure — CDD failure, PEP not identified at onboarding</td><td>FIC/2025/VD/041</td><td>Acknowledged 24 Apr 2025. No formal action.</td></tr>
+            <tr><td>24 Apr 2025</td><td>FIC</td><td><span class="bdg b-n" style="font-size:10px;">Inbound</span></td><td>Acknowledgement of voluntary disclosure</td><td>FIC/2025/VD/041</td><td>FIC confirms receipt. No further action required at this stage.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Case closure criteria</div>
+      <div class="check-item"><div class="chk ck-y">✓</div><div class="chk-body"><div class="chk-title">EDD completed and CEO approval obtained</div><div class="chk-desc">2 July 2025 — account reactivated with enhanced monitoring</div></div></div>
+      <div class="check-item"><div class="chk ck-y">✓</div><div class="chk-body"><div class="chk-title">FIC voluntary disclosure filed and acknowledged</div><div class="chk-desc">22 April 2025 — FIC/2025/VD/041 — no further action required</div></div></div>
+      <div class="check-item"><div class="chk ck-y">✓</div><div class="chk-body"><div class="chk-title">All preventive control gaps remediated</div><div class="chk-desc">R-01 to R-05 complete. CDD form, screening scope, and R1M gate all fixed.</div></div></div>
+      <div class="check-item"><div class="chk ck-y">✓</div><div class="chk-body"><div class="chk-title">Retrospective review — no further cases identified</div><div class="chk-desc">62 accounts reviewed. Isolated incident confirmed.</div></div></div>
+      <div class="check-item"><div class="chk ck-y">✓</div><div class="chk-body"><div class="chk-title">ARC notified and endorsement obtained</div><div class="chk-desc">Q2 2025 ARC report — section 4.3. Committee noted the incident.</div></div></div>
+      <div class="check-item"><div class="chk ck-p">→</div><div class="chk-body"><div class="chk-title">Enhanced monitoring — ongoing (R-06 open)</div><div class="chk-desc">Monthly MLCO review. Case file remains open until de-PEPing assessment January 2026.</div></div></div>
+
+      <div style="margin-top:12px;padding:10px;background:#E1F5EE;border-radius:var(--border-radius-md);">
+        <div style="font-size:12px;font-weight:500;color:#0F6E56;margin-bottom:3px;">Case status: substantially closed — R-06 monitoring ongoing</div>
+        <div style="font-size:11px;color:#0F6E56;line-height:1.5;">All material remediation actions are complete. The case file will be formally closed following the de-PEPing assessment in January 2026. Until then, it remains open in the near-miss register with monthly monitoring reports filed under this reference. Final closure sign-off: Zanele Mabuza — January 2026.</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="text-align:center;margin-top:4px;">
+      <button onclick="sendPrompt('Draft a 5-Whys root cause analysis document for RCF-2025-007')" style="font-size:12px;padding:8px 14px;margin:4px;">5-Whys root cause analysis ↗</button>
+      <button onclick="sendPrompt('Build a risk case file for a different scenario: regulatory submission deadline missed for the SARB monthly prudential return')" style="font-size:12px;padding:8px 14px;margin:4px;">New risk case file — SARB submission ↗</button>
+      <button onclick="sendPrompt('Summarise the key lessons learned from RCF-2025-007 for the FY2025 annual GRC programme review report')" style="font-size:12px;padding:8px 14px;margin:4px;">Lessons learned summary ↗</button>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:16px;padding-top:12px;border-top:0.5px solid var(--color-border-tertiary,#ddd);font-size:10.5px;color:#666666;font-style:italic;">Prepared by: Divan Gerber — Independent Portfolio Exercise. This case file is fictional; "Zanele Mabuza" (Head of GRC) and all other named individuals are invented characters within the scenario, distinct from the author.</div>
+</div>
+
+<script>
+function showDoc(id){
+  document.querySelectorAll('.doc-content').forEach(d=>d.classList.remove('active'));
+  document.querySelectorAll('.doc-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('doc-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
